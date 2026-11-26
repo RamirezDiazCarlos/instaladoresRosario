@@ -11,7 +11,11 @@ interface Props {
 const {
   title = "Instaladores de Aire Acondicionado en Rosario | Directorio",
   description = "Directorio de técnicos instaladores de aire acondicionado en Rosario y alrededores. Filtrá por zona o servicio y contactá por WhatsApp, sin intermediarios.",
-  canonicalURL = Astro.url.href,
+  // build.format: 'file' hace que Astro.url.href incluya el sufijo .html real del
+  // archivo generado — sin esto, cada página se autocanonicalizaba a su propia URL
+  // .html, contradiciendo la URL "linda" sin extensión que realmente se sirve y usa en
+  // todo el sitio (Google lo reportaba como "página alternativa con etiqueta canónica").
+  canonicalURL = Astro.url.href.replace(/\.html$/, ''),
   ogImage = "https://instaladoresrosario.com.ar/og-image.jpeg",
 } = Astro.props;
 ---
