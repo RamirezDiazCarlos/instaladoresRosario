@@ -662,5 +662,37 @@
     "reviews": 0,
     "featured": false,
     "description": "Alama Climatización es una empresa dedicada a brindar soluciones integrales en aire acondicionado y sistemas de calefacción en Rosario, Zona Norte, Funes, Roldán y alrededores. Nos destacamos por un servicio altamente detallista, prolijo y profesional. Nos especializamos en la instalación de equipos split y sistemas centrales, mantenimiento preventivo, service completo, cargas de gas refrigerante y reparación de fallas. Trabajamos con herramientas de precisión y materiales de primera calidad para garantizar un acabado estético impecable y el rendimiento óptimo de tus equipos. Ofrecemos atención rápida, asesoramiento personalizado y presupuestos a medida para hogares, comercios e industrias."
+  },
+  {
+    "id": "24",
+    "slug": "mauricio-baltasar-abasto",
+    "name": "Mauricio Baltasar Abasto",
+    "photo": "",
+    "matricula": "Instituto ITA de Rosario",
+    "zones": [
+      "Abasto",
+      "Pichincha",
+      "Centro",
+      "Echesortu",
+      "Barrio Martín",
+      "Lourdes",
+      "República de la Sexta",
+      "Terminal / Agote"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Instalación eléctrica para equipos",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493416557553",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Hace 5 años que estoy en el rubro. Presté servicios y mantenimiento en Gerdau (calle Avellaneda y Cerrito, y Avenida Perón al 8000), en la administración de Puerto General San Martín, y en distintas oficinas y particulares — también para empresas de Rosario y Buenos Aires."
   }
 ]
