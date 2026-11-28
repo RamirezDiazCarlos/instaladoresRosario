@@ -1,5 +1,6 @@
 [build]
-  command = "npm run build"
+  # El "|| true" evita que un fallo de red hacia IndexNow (Bing/Yandex) tire abajo el deploy.
+  command = "npm run build && (npm run indexnow || true)"
   publish = "dist"
 
 [build.environment]
