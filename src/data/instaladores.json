@@ -694,5 +694,32 @@
     "reviews": 0,
     "featured": false,
     "description": "Hace 5 años que estoy en el rubro. Presté servicios y mantenimiento en Gerdau (calle Avellaneda y Cerrito, y Avenida Perón al 8000), en la administración de Puerto General San Martín, y en distintas oficinas y particulares — también para empresas de Rosario y Buenos Aires."
+  },
+  {
+    "id": "25",
+    "slug": "luciano-molineris",
+    "name": "Luciano Molineris",
+    "photo": "",
+    "matricula": "Curso de refrigeración e instalación y reparación de aires acondicionados",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Instalación central / ducto",
+      "Instalación eléctrica para equipos",
+      "Desinstalación y reinstalación (mudanzas)",
+      "Asesoramiento en frigorías/BTU"
+    ],
+    "phone": "5493415119539",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Thor Servicios Integrales es una empresa de servicios integrales de aire acondicionado, con un equipo de cuatro profesionales matriculados y con décadas de experiencia."
   }
 ]
