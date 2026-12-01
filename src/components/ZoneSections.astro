@@ -3,6 +3,15 @@ import instaladores from '../data/instaladores';
 
 type Instalador = typeof instaladores[number];
 
+// Localidades con página de zona propia (ver src/pages/zona/[zone].astro)
+const ZONE_SLUGS: Record<string, string> = {
+  'Funes': 'funes',
+  'Roldán': 'roldan',
+  'Granadero Baigorria': 'granadero-baigorria',
+  'Capitán Bermúdez': 'capitan-bermudez',
+  'Fray Luis Beltrán': 'fray-luis-beltran',
+};
+
 const rosarioInstaladores = instaladores
   .filter(g => g.zones.includes('Rosario') || g.zones.includes('Todo Rosario'))
   .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
@@ -146,7 +155,11 @@ const rosarioExtra = rosarioInstaladores.length - ROSARIO_PREVIEW;
                   <line x1="3" y1="9" x2="6" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
                   <line x1="12" y1="9" x2="15" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
                 </svg>
-                Instaladores en {zone}
+                {ZONE_SLUGS[zone] ? (
+                  <a href={`/zona/${ZONE_SLUGS[zone]}`} class="hover:text-ice transition-colors">Instaladores en {zone}</a>
+                ) : (
+                  <Fragment>Instaladores en {zone}</Fragment>
+                )}
               </h3>
               <span class="font-mono text-[10px] text-ice/65 font-semibold flex-shrink-0 tabular-nums">
                 {zoneInstaladores.length} téc.
