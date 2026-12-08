@@ -3,13 +3,14 @@ import instaladores from '../data/instaladores';
 
 type Instalador = typeof instaladores[number];
 
-// Localidades con página de zona propia (ver src/pages/zona/[zone].astro)
+// Localidades con página de corredor propia (ver src/pages/zona/[zone].astro) —
+// varias localidades fusionadas por corredor para evitar roster duplicado entre páginas.
 const ZONE_SLUGS: Record<string, string> = {
-  'Funes': 'funes',
-  'Roldán': 'roldan',
-  'Granadero Baigorria': 'granadero-baigorria',
-  'Capitán Bermúdez': 'capitan-bermudez',
-  'Fray Luis Beltrán': 'fray-luis-beltran',
+  'Funes': 'cordon-oeste',
+  'Roldán': 'cordon-oeste',
+  'Granadero Baigorria': 'cordon-norte',
+  'Capitán Bermúdez': 'cordon-norte',
+  'Fray Luis Beltrán': 'cordon-norte',
 };
 
 const rosarioInstaladores = instaladores

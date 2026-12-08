@@ -19,18 +19,21 @@ const { instalador } = Astro.props as { instalador: Instalador };
 const waMsg = encodeURIComponent('Hola, te contacto desde InstaladoresRosario.com.ar. Necesito un técnico de aire acondicionado');
 const waLink = instalador.phone ? `https://wa.me/${instalador.phone}?text=${waMsg}` : null;
 
-// Localidades con página de zona propia (ver src/pages/zona/[zone].astro) —
-// solo las que tienen suficientes instaladores reales como para no ser "thin content".
+// Localidades con página de corredor propia (ver src/pages/zona/[zone].astro) —
+// varias localidades fusionadas por corredor para evitar roster duplicado entre páginas.
 const ZONE_SLUGS: Record<string, string> = {
-  'Funes': 'funes',
-  'Roldán': 'roldan',
-  'Granadero Baigorria': 'granadero-baigorria',
-  'Capitán Bermúdez': 'capitan-bermudez',
-  'Fray Luis Beltrán': 'fray-luis-beltran',
+  'Funes': 'cordon-oeste',
+  'Roldán': 'cordon-oeste',
+  'Granadero Baigorria': 'cordon-norte',
+  'Capitán Bermúdez': 'cordon-norte',
+  'Fray Luis Beltrán': 'cordon-norte',
 };
-const zonePages = instalador.zones
-  .filter((z: string) => ZONE_SLUGS[z])
-  .map((z: string) => ({ zone: z, href: `/zona/${ZONE_SLUGS[z]}` }));
+const ZONE_LABELS: Record<string, string> = {
+  'cordon-oeste': 'Funes y Roldán',
+  'cordon-norte': 'Granadero Baigorria, Capitán Bermúdez y Fray Luis Beltrán',
+};
+const zonePages = [...new Set(instalador.zones.filter((z: string) => ZONE_SLUGS[z]).map((z: string) => ZONE_SLUGS[z]))]
+  .map((slug: string) => ({ zone: ZONE_LABELS[slug], href: `/zona/${slug}` }));
 
 // --- Enriquecimiento SEO — sin inventar datos, solo estructurar los existentes ---
 

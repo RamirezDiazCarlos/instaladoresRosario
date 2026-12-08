@@ -9,7 +9,7 @@ const HOST = 'instaladoresrosario.com.ar';
 const KEY = '0beff9bc7e84a82ff1ab393df8f22f51';
 const BASE_URL = `https://${HOST}`;
 
-const ZONE_SLUGS = ['funes', 'roldan', 'granadero-baigorria', 'capitan-bermudez', 'fray-luis-beltran'];
+const ZONE_SLUGS = ['cordon-oeste', 'cordon-norte'];
 
 const urls = [
   `${BASE_URL}/`,

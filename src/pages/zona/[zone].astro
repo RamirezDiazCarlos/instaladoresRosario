@@ -6,60 +6,70 @@ import Footer from '../../components/Footer.astro';
 import InstaladorCard from '../../components/InstaladorCard.astro';
 import instaladores from '../../data/instaladores';
 
-// Solo localidades con suficientes instaladores reales como para tener contenido propio
-// (evita páginas casi idénticas / "thin content" — mismo criterio que gasistas-rosario).
+// Páginas por CORREDOR (no por localidad individual). Con 24 instaladores en todo el
+// sitio, las localidades sueltas del corredor norte (Granadero Baigorria, Capitán
+// Bermúdez, Fray Luis Beltrán) y del corredor oeste (Funes, Roldán) terminaban con el
+// mismo puñado de instaladores de cobertura amplia repetido en cada página — Google lo
+// marcó como "contenido de bajo valor" por duplicación casi total entre páginas.
+// Fusionar por corredor elimina la duplicación sin perder los nombres de localidad
+// (que siguen apareciendo en el copy, el title y el H1 para el keyword local).
+interface Cordon {
+  slug: string;
+  label: string;
+  fullLabel: string;
+  towns: string[];
+}
+
+const CORDONES: Cordon[] = [
+  {
+    slug: 'cordon-oeste',
+    label: 'Cordón Oeste',
+    fullLabel: 'Cordón Oeste del Gran Rosario',
+    towns: ['Funes', 'Roldán'],
+  },
+  {
+    slug: 'cordon-norte',
+    label: 'Cordón Norte',
+    fullLabel: 'Cordón Norte del Gran Rosario',
+    towns: ['Granadero Baigorria', 'Capitán Bermúdez', 'Fray Luis Beltrán'],
+  },
+];
+
 export const getStaticPaths: GetStaticPaths = () => {
-  const ZONE_SLUGS: Record<string, string> = {
-    'Funes': 'funes',
-    'Roldán': 'roldan',
-    'Granadero Baigorria': 'granadero-baigorria',
-    'Capitán Bermúdez': 'capitan-bermudez',
-    'Fray Luis Beltrán': 'fray-luis-beltran',
-  };
-  return Object.entries(ZONE_SLUGS).map(([zone, slug]) => ({
-    params: { zone: slug },
-    props: { zone },
+  const CORDONES_PATHS = [
+    { slug: 'cordon-oeste', towns: ['Funes', 'Roldán'] },
+    { slug: 'cordon-norte', towns: ['Granadero Baigorria', 'Capitán Bermúdez', 'Fray Luis Beltrán'] },
+  ];
+  return CORDONES_PATHS.map((c) => ({
+    params: { zone: c.slug },
+    props: { cordonSlug: c.slug },
   }));
 };
 
-const ZONE_SLUGS: Record<string, string> = {
-  'Funes': 'funes',
-  'Roldán': 'roldan',
-  'Granadero Baigorria': 'granadero-baigorria',
-  'Capitán Bermúdez': 'capitan-bermudez',
-  'Fray Luis Beltrán': 'fray-luis-beltran',
-};
+const { cordonSlug } = Astro.props as { cordonSlug: string };
+const cordon = CORDONES.find((c) => c.slug === cordonSlug)!;
 
-const ZONE_CORDON: Record<string, string> = {
-  'Funes': 'Cordón Oeste del Gran Rosario',
-  'Roldán': 'Cordón Oeste del Gran Rosario',
-  'Granadero Baigorria': 'Cordón Norte del Gran Rosario',
-  'Capitán Bermúdez': 'Cordón Norte del Gran Rosario',
-  'Fray Luis Beltrán': 'Cordón Norte del Gran Rosario',
-};
+const townsFormatted = cordon.towns.length > 1
+  ? `${cordon.towns.slice(0, -1).join(', ')} y ${cordon.towns[cordon.towns.length - 1]}`
+  : cordon.towns[0];
 
-const { zone } = Astro.props as { zone: string };
-
-const zoneInstaladores = instaladores
-  .filter((g) => g.zones.includes(zone))
+const cordonInstaladores = instaladores
+  .filter((g) => g.zones.some((z: string) => cordon.towns.includes(z)))
   .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-
-const cordon = ZONE_CORDON[zone];
-const slug = ZONE_SLUGS[zone];
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  "name": `Instaladores de aire acondicionado en ${zone}`,
-  "description": `Directorio de técnicos instaladores de aire acondicionado que atienden en ${zone}, Santa Fe`,
-  "url": `https://instaladoresrosario.com.ar/zona/${slug}`,
-  "numberOfItems": zoneInstaladores.length,
-  "itemListElement": zoneInstaladores.map((g, i) => ({
+  "name": `Instaladores de aire acondicionado en ${townsFormatted}`,
+  "description": `Directorio de técnicos instaladores de aire acondicionado que atienden en ${townsFormatted} (${cordon.fullLabel}), Santa Fe`,
+  "url": `https://instaladoresrosario.com.ar/zona/${cordon.slug}`,
+  "numberOfItems": cordonInstaladores.length,
+  "itemListElement": cordonInstaladores.map((g, i) => ({
     "@type": "ListItem",
     "position": i + 1,
     "item": {
       "@type": "LocalBusiness",
-      "name": `${g.name} — Instalador de Aire Acondicionado en ${zone}`,
+      "name": `${g.name} — Instalador de Aire Acondicionado en ${townsFormatted}`,
       "url": `https://instaladoresrosario.com.ar/${g.slug}`,
       ...(g.phone ? { "telephone": `+${g.phone}` } : {}),
       "identifier": g.matricula,
@@ -69,8 +79,8 @@ const jsonLd = {
 ---
 
 <Layout
-  title={`Instaladores de Aire Acondicionado en ${zone} | InstaladoresRosario`}
-  description={`${zoneInstaladores.length} instaladores de aire acondicionado que atienden en ${zone}, ${cordon}. Contacto directo por WhatsApp, sin intermediarios.`}
+  title={`Instaladores de Aire Acondicionado en el ${cordon.label} | InstaladoresRosario`}
+  description={`${cordonInstaladores.length} instaladores de aire acondicionado que atienden en ${townsFormatted} (${cordon.fullLabel}). Contacto directo por WhatsApp, sin intermediarios.`}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} slot="head" />
 
@@ -106,21 +116,21 @@ const jsonLd = {
                 <path d="M3.5 2L6.5 5L3.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </li>
-            <li class="text-white/60" aria-current="page">{zone}</li>
+            <li class="text-white/60" aria-current="page">{cordon.label}</li>
           </ol>
         </nav>
 
         <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-ice/80 bg-ice/10 border border-ice/20 px-2.5 py-1 rounded-md mb-3 uppercase tracking-[0.15em]">
-          {cordon}
+          {townsFormatted}
         </span>
 
         <h1 class="font-display tracking-tight leading-tight mb-3">
           <span class="block text-[11px] font-600 text-white/35 uppercase tracking-[0.18em] mb-1">Instaladores de aire acondicionado</span>
-          <span class="block font-800 text-white text-3xl sm:text-5xl">{zone}</span>
+          <span class="block font-800 text-white text-3xl sm:text-5xl">{cordon.fullLabel}</span>
         </h1>
 
         <p class="text-white/45 text-sm sm:text-base leading-relaxed max-w-xl">
-          {zoneInstaladores.length} técnicos que atienden en {zone}. Certificación declarada, contacto directo por WhatsApp, sin intermediarios ni comisiones.
+          {cordonInstaladores.length} técnicos que atienden en {townsFormatted}. Certificación declarada, contacto directo por WhatsApp, sin intermediarios ni comisiones.
         </p>
       </div>
     </div>
@@ -130,14 +140,14 @@ const jsonLd = {
     <!-- Grid de instaladores -->
     <div class="bg-cool-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-16">
-        {zoneInstaladores.length > 0 ? (
+        {cordonInstaladores.length > 0 ? (
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {zoneInstaladores.map((instalador) => (
+            {cordonInstaladores.map((instalador) => (
               <div class="h-full"><InstaladorCard instalador={instalador} /></div>
             ))}
           </div>
         ) : (
-          <p class="text-cool-800/60 text-sm">Por el momento no hay instaladores cargados en {zone}.</p>
+          <p class="text-cool-800/60 text-sm">Por el momento no hay instaladores cargados en {townsFormatted}.</p>
         )}
 
         <div class="mt-10 pt-8 border-t border-cool-200/60">

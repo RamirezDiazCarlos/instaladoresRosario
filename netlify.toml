@@ -25,6 +25,33 @@
   status = 301
   force = true
 
+# Páginas de zona fusionadas por corredor (evitaban roster duplicado entre localidades) —
+# rutas exactas, sin comodín, para no repetir el bug de over-match de ":slug/".
+[[redirects]]
+  from = "/zona/funes"
+  to = "/zona/cordon-oeste"
+  status = 301
+
+[[redirects]]
+  from = "/zona/roldan"
+  to = "/zona/cordon-oeste"
+  status = 301
+
+[[redirects]]
+  from = "/zona/granadero-baigorria"
+  to = "/zona/cordon-norte"
+  status = 301
+
+[[redirects]]
+  from = "/zona/capitan-bermudez"
+  to = "/zona/cordon-norte"
+  status = 301
+
+[[redirects]]
+  from = "/zona/fray-luis-beltran"
+  to = "/zona/cordon-norte"
+  status = 301
+
 
 [[headers]]
   for = "/_astro/*"
