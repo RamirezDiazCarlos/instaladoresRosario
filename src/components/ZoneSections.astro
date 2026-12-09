@@ -3,50 +3,59 @@ import instaladores from '../data/instaladores';
 
 type Instalador = typeof instaladores[number];
 
-// Localidades con página de corredor propia (ver src/pages/zona/[zone].astro) —
-// varias localidades fusionadas por corredor para evitar roster duplicado entre páginas.
-const ZONE_SLUGS: Record<string, string> = {
-  'Funes': 'cordon-oeste',
-  'Roldán': 'cordon-oeste',
-  'Granadero Baigorria': 'cordon-norte',
-  'Capitán Bermúdez': 'cordon-norte',
-  'Fray Luis Beltrán': 'cordon-norte',
-};
+// Barrios de Rosario agrupados en las mismas 5 zonas que usa el filtro (SearchFilter.astro).
+// Una tarjeta por zona en lugar de una por barrio: con pocos instaladores de cobertura
+// amplia, las tarjetas por barrio repetían los mismos nombres decenas de veces.
+const ROSARIO_GROUPS: { label: string; barrios: string[] }[] = [
+  { label: 'Centro',   barrios: ['Centro', 'Pichincha', 'Abasto', 'Echesortu', 'Barrio Martín', 'República de la Sexta', 'Lourdes', 'Terminal / Agote'] },
+  { label: 'Norte',    barrios: ['Alberdi', 'Arroyito', 'Refinería', 'Sarmiento', 'La Florida', 'Parque Field', 'Rucci', 'Lomas de Alberdi'] },
+  { label: 'Noroeste', barrios: ['Fisherton', 'Belgrano', 'Azcuénaga', 'Empalme Graneros', 'Ludueña', 'Hostal del Sol', 'Aldea', 'San Eduardo'] },
+  { label: 'Sur',      barrios: ['Saladillo', 'Tiro Suizo', 'Tablada', 'España y Hospitales', 'Las Heras', 'Acindar'] },
+  { label: 'Oeste',    barrios: ['Bella Vista', 'Cinco Esquinas', 'Barrio Godoy', 'Barrio Alvear', 'Vía Honda'] },
+];
 
-const rosarioInstaladores = instaladores
-  .filter(g => g.zones.includes('Rosario') || g.zones.includes('Todo Rosario'))
-  .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+// Localidades con página de corredor propia (ver src/pages/zona/[zone].astro).
+const CORDONES: { slug: string; label: string; towns: string[] }[] = [
+  { slug: 'cordon-oeste', label: 'Cordón Oeste', towns: ['Funes', 'Roldán'] },
+  { slug: 'cordon-norte', label: 'Cordón Norte', towns: ['Granadero Baigorria', 'Capitán Bermúdez', 'Fray Luis Beltrán'] },
+];
 
-const zoneMap = new Map<string, Instalador[]>();
+const byFeatured = (a: Instalador, b: Instalador) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+const coversAllRosario = (g: Instalador) => g.zones.includes('Rosario') || g.zones.includes('Todo Rosario');
+const joinTowns = (towns: string[]) =>
+  towns.length > 1 ? `${towns.slice(0, -1).join(', ')} y ${towns[towns.length - 1]}` : towns[0];
 
-for (const g of instaladores) {
-  for (const zone of g.zones) {
-    if (zone === 'Rosario' || zone === 'Todo Rosario') continue;
-    if (!zoneMap.has(zone)) zoneMap.set(zone, []);
-    zoneMap.get(zone)!.push(g);
-  }
-}
+const rosarioInstaladores = instaladores.filter(coversAllRosario).sort(byFeatured);
 
-// Destacados primero dentro de cada zona
-for (const arr of zoneMap.values()) {
-  arr.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-}
+// Mismo criterio que el filtro: quien cubre toda la ciudad cuenta en cada zona.
+const rosarioZones = ROSARIO_GROUPS
+  .map(({ label, barrios }) => ({
+    label,
+    barrios,
+    count: instaladores.filter(g => coversAllRosario(g) || g.zones.some(z => barrios.includes(z))).length,
+  }))
+  .filter(z => z.count > 0);
 
-const zones = [...zoneMap.entries()].sort((a, b) => b[1].length - a[1].length);
-const mainZones = zones.filter(([, g]) => g.length >= 2);
-const soloZones = zones.filter(([, g]) => g.length === 1);
+const cordones = CORDONES
+  .map(c => ({
+    ...c,
+    count: instaladores.filter(g => g.zones.some(z => c.towns.includes(z))).length,
+  }))
+  .filter(c => c.count > 0);
 
-// Agrupar por instalador: evita repetir su nombre en una píldora por cada zona
-// que cubre en solitario (p. ej. un instalador con cobertura en todo el Gran Rosario).
-const otherZonesByInstalador = new Map<string, { instalador: Instalador; zoneNames: string[] }>();
-for (const [zone, g] of soloZones) {
-  const inst = g[0];
-  if (!otherZonesByInstalador.has(inst.slug)) {
-    otherZonesByInstalador.set(inst.slug, { instalador: inst, zoneNames: [] });
-  }
-  otherZonesByInstalador.get(inst.slug)!.zoneNames.push(zone);
-}
-const otherZones = [...otherZonesByInstalador.values()].sort((a, b) => b.zoneNames.length - a.zoneNames.length);
+// Localidades fuera de Rosario y de los cordones: se agrupan por instalador para no
+// repetir su nombre en una píldora por cada localidad que cubre.
+const groupedZones = new Set<string>([
+  'Rosario',
+  'Todo Rosario',
+  ...ROSARIO_GROUPS.flatMap(g => g.barrios),
+  ...CORDONES.flatMap(c => c.towns),
+]);
+const otherZones = instaladores
+  .map(instalador => ({ instalador, zoneNames: instalador.zones.filter(z => !groupedZones.has(z)) }))
+  .filter(o => o.zoneNames.length > 0)
+  .sort((a, b) => byFeatured(a.instalador, b.instalador) || b.zoneNames.length - a.zoneNames.length);
+const OTHER_ZONES_PREVIEW = 8;
 
 const ROSARIO_PREVIEW = 4;
 const rosarioVisible = rosarioInstaladores.slice(0, ROSARIO_PREVIEW);
@@ -100,7 +109,7 @@ const rosarioExtra = rosarioInstaladores.length - ROSARIO_PREVIEW;
                 Instaladores en Rosario
               </h3>
               <span class="inline-flex items-center gap-1 font-mono text-[10px] text-ice font-semibold bg-ice/[0.12] border border-ice/[0.25] px-2 py-0.5 tabular-nums">
-                <span data-count-to={rosarioInstaladores.length}>0</span> profesionales
+                <span data-count-to={rosarioInstaladores.length}>0</span> cubren toda la ciudad
               </span>
             </div>
 
@@ -140,77 +149,99 @@ const rosarioExtra = rosarioInstaladores.length - ROSARIO_PREVIEW;
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 stagger-children">
-      {mainZones.map(([zone, zoneInstaladores]) => (
-        <div class="group relative overflow-hidden bg-white rounded border border-cool-200/60 p-4 transition-all duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-cool-300/70 hover:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 stagger-children">
+
+      {rosarioZones.map(({ label, barrios, count }) => (
+        <div class="relative overflow-hidden bg-white rounded border border-cool-200/60 p-4">
 
           <div class="absolute top-0 left-4 right-4 h-[1.5px] bg-gradient-to-r from-ice/40 to-transparent rounded-b-sm" aria-hidden="true" />
 
-          <div class="relative">
-            <div class="flex items-baseline justify-between gap-2 mb-3">
-              <h3 class="font-display font-700 text-dark text-base leading-tight flex items-center gap-1.5">
-                <svg width="14" height="14" viewBox="0 0 18 18" fill="none" class="opacity-30" aria-hidden="true">
-                  <circle cx="9" cy="9" r="2" fill="#0f8a7a"/>
-                  <line x1="9" y1="3" x2="9" y2="6" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="9" y1="12" x2="9" y2="15" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="3" y1="9" x2="6" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
-                  <line x1="12" y1="9" x2="15" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
-                </svg>
-                {ZONE_SLUGS[zone] ? (
-                  <a href={`/zona/${ZONE_SLUGS[zone]}`} class="hover:text-ice transition-colors">Instaladores en {zone}</a>
-                ) : (
-                  <Fragment>Instaladores en {zone}</Fragment>
-                )}
-              </h3>
-              <span class="font-mono text-[10px] text-ice/65 font-semibold flex-shrink-0 tabular-nums">
-                {zoneInstaladores.length} téc.
-              </span>
-            </div>
-
-            <ul class="flex flex-col gap-1.5" role="list">
-              {zoneInstaladores.slice(0, 3).map(g => (
-                <li>
-                  <a
-                    href={`/${g.slug}`}
-                    class="flex items-center gap-2 text-[12px] text-cool-800/60 hover:text-ice transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group/link"
-                  >
-                    <span
-                      class="w-1 h-1 rounded-full bg-cool-300 group-hover/link:bg-ice flex-shrink-0 transition-colors duration-200"
-                      aria-hidden="true"
-                    />
-                    {g.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div class="flex items-baseline justify-between gap-2 mb-2.5">
+            <h3 class="font-display font-700 text-dark text-base leading-tight flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 18 18" fill="none" class="opacity-30 flex-shrink-0" aria-hidden="true">
+                <circle cx="9" cy="9" r="2" fill="#0f8a7a"/>
+                <line x1="9" y1="3" x2="9" y2="6" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="9" y1="12" x2="9" y2="15" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="3" y1="9" x2="6" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="12" y1="9" x2="15" y2="9" stroke="#0f8a7a" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              Instaladores en zona {label}
+            </h3>
+            <span class="font-mono text-[10px] text-ice/65 font-semibold flex-shrink-0 tabular-nums">
+              {count} téc.
+            </span>
           </div>
+
+          <p class="text-[12px] text-cool-800/60 leading-relaxed">
+            {barrios.join(' · ')}
+          </p>
 
         </div>
       ))}
-    </div>
 
-    {otherZones.length > 0 && (
-      <div class="flex flex-wrap gap-2">
-        {otherZones.map(({ instalador, zoneNames }) => (
-          <a
-            href={`/${instalador.slug}`}
-            class="group inline-flex items-start gap-2 bg-white border border-cool-200/60 hover:border-ice/25 hover:bg-ice/[0.04] px-3.5 py-2 rounded text-[12px] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-px shadow-[0_1px_3px_rgba(0,0,0,0.04)] max-w-full"
-            title={`${instalador.name} — instalador de aire acondicionado en ${zoneNames.join(', ')}`}
-          >
-            <svg width="9" height="9" viewBox="0 0 10 10" fill="none" class="text-ice/50 flex-shrink-0 mt-0.5 group-hover:text-ice/80 transition-colors duration-200" aria-hidden="true">
-              <path d="M5 1C3.619 1 2.5 2.119 2.5 3.5C2.5 5.5 5 9 5 9C5 9 7.5 5.5 7.5 3.5C7.5 2.119 6.381 1 5 1Z" stroke="currentColor" stroke-width="1.2"/>
-              <circle cx="5" cy="3.5" r="1" fill="currentColor"/>
-            </svg>
-            <span class="flex flex-col min-w-0">
-              <span class="font-semibold text-dark group-hover:text-ice transition-colors duration-200">{instalador.name}</span>
-              <span class="text-cool-800/40 group-hover:text-cool-800/60 transition-colors duration-200">
-                {zoneNames.slice(0, 6).join(', ')}{zoneNames.length > 6 ? ` y ${zoneNames.length - 6} más` : ''}
-              </span>
+      {cordones.map(({ slug, label, towns, count }) => (
+        <div class="group relative overflow-hidden bg-white rounded border border-cool-200/60 p-4 transition-all duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-ice/30 hover:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]">
+
+          <div class="absolute top-0 left-4 right-4 h-[1.5px] bg-gradient-to-r from-ice/40 to-transparent rounded-b-sm" aria-hidden="true" />
+
+          <div class="flex items-baseline justify-between gap-2 mb-2.5">
+            <h3 class="font-display font-700 text-dark text-base leading-tight">
+              <a href={`/zona/${slug}`} class="group-hover:text-ice transition-colors after:absolute after:inset-0">
+                Instaladores en {joinTowns(towns)}
+              </a>
+            </h3>
+            <span class="font-mono text-[10px] text-ice/65 font-semibold flex-shrink-0 tabular-nums">
+              {count} téc.
             </span>
-          </a>
-        ))}
-      </div>
-    )}
+          </div>
+
+          <p class="text-[12px] text-cool-800/60 leading-relaxed flex items-center justify-between gap-3">
+            {label} del Gran Rosario
+            <span class="inline-flex items-center gap-1 font-semibold text-ice flex-shrink-0" aria-hidden="true">
+              Ver zona
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6H10M10 6L6.5 2.5M10 6L6.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </p>
+
+        </div>
+      ))}
+
+      {otherZones.length > 0 && (
+        <div class="relative overflow-hidden bg-white rounded border border-cool-200/60 p-4 lg:col-span-2">
+
+          <div class="absolute top-0 left-4 right-4 h-[1.5px] bg-gradient-to-r from-ice/40 to-transparent rounded-b-sm" aria-hidden="true" />
+
+          <h3 class="font-display font-700 text-dark text-base leading-tight mb-3">
+            Otras localidades del Gran Rosario
+          </h3>
+
+          <div class="flex flex-wrap gap-2">
+            {otherZones.map(({ instalador, zoneNames }) => (
+              <a
+                href={`/${instalador.slug}`}
+                class="group inline-flex items-start gap-2 bg-cool-50 border border-cool-200/60 hover:border-ice/25 hover:bg-ice/[0.04] px-3 py-1.5 rounded text-[12px] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] max-w-full"
+                title={`${instalador.name} — instalador de aire acondicionado en ${zoneNames.join(', ')}`}
+              >
+                <svg width="9" height="9" viewBox="0 0 10 10" fill="none" class="text-ice/50 flex-shrink-0 mt-0.5 group-hover:text-ice/80 transition-colors duration-200" aria-hidden="true">
+                  <path d="M5 1C3.619 1 2.5 2.119 2.5 3.5C2.5 5.5 5 9 5 9C5 9 7.5 5.5 7.5 3.5C7.5 2.119 6.381 1 5 1Z" stroke="currentColor" stroke-width="1.2"/>
+                  <circle cx="5" cy="3.5" r="1" fill="currentColor"/>
+                </svg>
+                <span class="flex flex-col min-w-0">
+                  <span class="font-semibold text-dark group-hover:text-ice transition-colors duration-200">{instalador.name}</span>
+                  <span class="text-cool-800/50 group-hover:text-cool-800/70 transition-colors duration-200">
+                    {zoneNames.slice(0, OTHER_ZONES_PREVIEW).join(', ')}{zoneNames.length > OTHER_ZONES_PREVIEW ? ` y ${zoneNames.length - OTHER_ZONES_PREVIEW} más` : ''}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+
+        </div>
+      )}
+
+    </div>
 
   </div>
 </section>
