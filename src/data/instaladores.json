@@ -721,5 +721,31 @@
     "reviews": 0,
     "featured": false,
     "description": "Thor Servicios Integrales es una empresa de servicios integrales de aire acondicionado, con un equipo de cuatro profesionales matriculados y con décadas de experiencia."
+  },
+  {
+    "id": "26",
+    "slug": "nahuel-jesus-peroni",
+    "name": "Nahuel Jesus Peroni",
+    "photo": "",
+    "matricula": "Instituto ITA",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Instalación eléctrica para equipos",
+      "Asesoramiento en frigorías/BTU",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493412296409",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": ""
   }
 ]
