@@ -747,5 +747,52 @@
     "reviews": 0,
     "featured": false,
     "description": ""
+  },
+  {
+    "id": "27",
+    "slug": "cesar-murano",
+    "name": "César Murano",
+    "photo": "",
+    "matricula": "Instalador de Split certificado en ITA",
+    "zones": [
+      "Centro",
+      "Pichincha",
+      "Abasto",
+      "Echesortu",
+      "Barrio Martín",
+      "República de la Sexta",
+      "Terminal / Agote",
+      "La Florida",
+      "Arroyito",
+      "Alberdi",
+      "Fisherton",
+      "Belgrano",
+      "Saladillo",
+      "Tiro Suizo",
+      "Tablada",
+      "España y Hospitales",
+      "Las Heras",
+      "Acindar",
+      "Bella Vista",
+      "Barrio Alvear",
+      "Villa Gobernador Gálvez",
+      "Pueblo Esther",
+      "Alvear",
+      "General Lagos",
+      "Arroyo Seco"
+    ],
+    "services": [
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Desinstalación y reinstalación (mudanzas)",
+      "Asesoramiento en frigorías/BTU",
+      "Reparación de equipos"
+    ],
+    "phone": "5493415401835",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Experiencia, buen servicio, prolijidad, confianza sobre todo."
   }
 ]
