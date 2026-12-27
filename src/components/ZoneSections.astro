@@ -43,19 +43,25 @@ const cordones = CORDONES
   }))
   .filter(c => c.count > 0);
 
-// Localidades fuera de Rosario y de los cordones: se agrupan por instalador para no
-// repetir su nombre en una píldora por cada localidad que cubre.
+// Localidades fuera de Rosario y de los cordones: una sola tarjeta con cada localidad
+// nombrada una vez (más cubiertas primero), así crece con localidades nuevas y no con
+// cada instalador que se suma.
 const groupedZones = new Set<string>([
   'Rosario',
   'Todo Rosario',
   ...ROSARIO_GROUPS.flatMap(g => g.barrios),
   ...CORDONES.flatMap(c => c.towns),
 ]);
-const otherZones = instaladores
-  .map(instalador => ({ instalador, zoneNames: instalador.zones.filter(z => !groupedZones.has(z)) }))
-  .filter(o => o.zoneNames.length > 0)
-  .sort((a, b) => byFeatured(a.instalador, b.instalador) || b.zoneNames.length - a.zoneNames.length);
-const OTHER_ZONES_PREVIEW = 8;
+const otherTownCounts = new Map<string, number>();
+let otherTownsInstaladores = 0;
+for (const g of instaladores) {
+  const towns = g.zones.filter(z => !groupedZones.has(z));
+  if (towns.length > 0) otherTownsInstaladores++;
+  for (const t of towns) otherTownCounts.set(t, (otherTownCounts.get(t) ?? 0) + 1);
+}
+const otherTowns = [...otherTownCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'))
+  .map(([town]) => town);
 
 const ROSARIO_PREVIEW = 4;
 const rosarioVisible = rosarioInstaladores.slice(0, ROSARIO_PREVIEW);
@@ -208,35 +214,23 @@ const rosarioExtra = rosarioInstaladores.length - ROSARIO_PREVIEW;
         </div>
       ))}
 
-      {otherZones.length > 0 && (
+      {otherTowns.length > 0 && (
         <div class="relative overflow-hidden bg-white rounded border border-cool-200/60 p-4 lg:col-span-2">
 
           <div class="absolute top-0 left-4 right-4 h-[1.5px] bg-gradient-to-r from-ice/40 to-transparent rounded-b-sm" aria-hidden="true" />
 
-          <h3 class="font-display font-700 text-dark text-base leading-tight mb-3">
-            Otras localidades del Gran Rosario
-          </h3>
-
-          <div class="flex flex-wrap gap-2">
-            {otherZones.map(({ instalador, zoneNames }) => (
-              <a
-                href={`/${instalador.slug}`}
-                class="group inline-flex items-start gap-2 bg-cool-50 border border-cool-200/60 hover:border-ice/25 hover:bg-ice/[0.04] px-3 py-1.5 rounded text-[12px] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] max-w-full"
-                title={`${instalador.name} — instalador de aire acondicionado en ${zoneNames.join(', ')}`}
-              >
-                <svg width="9" height="9" viewBox="0 0 10 10" fill="none" class="text-ice/50 flex-shrink-0 mt-0.5 group-hover:text-ice/80 transition-colors duration-200" aria-hidden="true">
-                  <path d="M5 1C3.619 1 2.5 2.119 2.5 3.5C2.5 5.5 5 9 5 9C5 9 7.5 5.5 7.5 3.5C7.5 2.119 6.381 1 5 1Z" stroke="currentColor" stroke-width="1.2"/>
-                  <circle cx="5" cy="3.5" r="1" fill="currentColor"/>
-                </svg>
-                <span class="flex flex-col min-w-0">
-                  <span class="font-semibold text-dark group-hover:text-ice transition-colors duration-200">{instalador.name}</span>
-                  <span class="text-cool-800/50 group-hover:text-cool-800/70 transition-colors duration-200">
-                    {zoneNames.slice(0, OTHER_ZONES_PREVIEW).join(', ')}{zoneNames.length > OTHER_ZONES_PREVIEW ? ` y ${zoneNames.length - OTHER_ZONES_PREVIEW} más` : ''}
-                  </span>
-                </span>
-              </a>
-            ))}
+          <div class="flex items-baseline justify-between gap-2 mb-2.5">
+            <h3 class="font-display font-700 text-dark text-base leading-tight">
+              Otras localidades del Gran Rosario
+            </h3>
+            <span class="font-mono text-[10px] text-ice/65 font-semibold flex-shrink-0 tabular-nums">
+              {otherTownsInstaladores} téc.
+            </span>
           </div>
+
+          <p class="text-[12px] text-cool-800/60 leading-relaxed">
+            {otherTowns.join(' · ')}
+          </p>
 
         </div>
       )}
