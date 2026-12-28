@@ -794,5 +794,129 @@
     "reviews": 0,
     "featured": false,
     "description": "Experiencia, buen servicio, prolijidad, confianza sobre todo. Trabajos bien hechos garantizados."
+  },
+  {
+    "id": "28",
+    "slug": "lucas",
+    "name": "Lucas",
+    "photo": "",
+    "matricula": "Certificación universitaria UTN y UAI",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Instalación eléctrica para equipos",
+      "Asesoramiento en frigorías/BTU",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493415693076",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Mantenimiento integral de equipos de frío: heladeras, freezers y cámaras de frío. Reparación, instalación y mantenimiento."
+  },
+  {
+    "id": "29",
+    "slug": "gonzalo-favero",
+    "name": "Gonzalo Favero",
+    "photo": "",
+    "matricula": "",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Desinstalación y reinstalación (mudanzas)",
+      "Instalación eléctrica para equipos"
+    ],
+    "phone": "5493413561582",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": ""
+  },
+  {
+    "id": "30",
+    "slug": "sergio-torresi",
+    "name": "Sergio Torresi",
+    "photo": "",
+    "matricula": "Instituto ITA",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Urgencias 24hs",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493416442950",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Reparación e instalación de aire acondicionado."
+  },
+  {
+    "id": "31",
+    "slug": "gustavo-ortiz",
+    "name": "Gustavo Ortiz",
+    "photo": "",
+    "matricula": "Técnico matriculado en refrigeración",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación eléctrica para equipos",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493412265294",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Instalación, mantenimiento y reparación de aires acondicionados split y de ventana. Reparación de heladeras familiares y de comercios."
+  },
+  {
+    "id": "32",
+    "slug": "rodrigo-valdez",
+    "name": "Rodrigo Valdez",
+    "photo": "",
+    "matricula": "Técnico matriculado en CACAAV",
+    "zones": [
+      "Todo Rosario"
+    ],
+    "services": [
+      "Urgencias 24hs",
+      "Reparación de equipos",
+      "Carga de gas refrigerante",
+      "Limpieza y mantenimiento preventivo",
+      "Instalación split frío/calor",
+      "Instalación multi-split",
+      "Instalación eléctrica para equipos",
+      "Asesoramiento en frigorías/BTU",
+      "Desinstalación y reinstalación (mudanzas)"
+    ],
+    "phone": "5493413272263",
+    "rating": 0,
+    "reviews": 0,
+    "featured": false,
+    "description": "Tu aire acondicionado instalado como corresponde, para que enfríe al máximo y te dure años. Trabajos prolijos, rápidos y con garantía escrita en toda Rosario. ¡Escribinos y asegurá tu turno antes de la próxima ola de calor!"
   }
 ]
